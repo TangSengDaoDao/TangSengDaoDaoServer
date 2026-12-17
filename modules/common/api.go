@@ -343,11 +343,17 @@ func (cn *Common) countriesList(c *wkhttp.Context) {
 
 // 添加app版本
 func (cn *Common) addAppVersion(c *wkhttp.Context) {
-	err := c.CheckLoginRole()
+	err := c.CheckLoginRoleIsSuperAdmin()
 	if err != nil {
 		c.ResponseError(err)
 		return
 	}
+	loginUID := c.GetLoginUID()
+	if loginUID == "" {
+		c.ResponseError(errors.New("用户未登陆"))
+		return
+	}
+
 	var req appVersionReq
 	if err := c.BindJSON(&req); err != nil {
 		c.ResponseError(errors.New("请求数据格式有误！"))
@@ -365,6 +371,7 @@ func (cn *Common) addAppVersion(c *wkhttp.Context) {
 		UpdateDesc:  req.UpdateDesc,
 		DownloadURL: req.DownloadURL,
 		Signature:   req.Signature,
+		CreatorUID:  loginUID,
 	})
 	if err != nil {
 		cn.Error("添加更新记录错误", zap.Error(err))

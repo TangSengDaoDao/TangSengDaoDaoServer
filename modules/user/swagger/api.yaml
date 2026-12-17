@@ -1186,10 +1186,16 @@ paths:
           required: true
           schema:
             type: object
+            required:
+              - web3_public_key
+              - password
             properties:
               web3_public_key:
                 type: string
                 description: "web3公钥"
+              password:
+                type: string
+                description: "当前登录密码，用于绑定公钥前重新验证身份"
       responses:
         200:
           description: "返回"

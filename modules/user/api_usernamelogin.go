@@ -280,6 +280,7 @@ func (u *User) uploadWeb3PublicKey(c *wkhttp.Context) {
 	loginUID := c.GetLoginUID()
 	type reqVO struct {
 		Web3PublicKey string `json:"web3_public_key"`
+		Password      string `json:"password"`
 	}
 	var req reqVO
 	if err := c.BindJSON(&req); err != nil {
@@ -289,6 +290,10 @@ func (u *User) uploadWeb3PublicKey(c *wkhttp.Context) {
 
 	if req.Web3PublicKey == "" {
 		c.ResponseError(errors.New("公钥不能为空"))
+		return
+	}
+	if req.Password == "" {
+		c.ResponseError(errors.New("绑定公钥需要验证当前密码"))
 		return
 	}
 	userInfo, err := u.db.QueryByUID(loginUID)
@@ -303,6 +308,19 @@ func (u *User) uploadWeb3PublicKey(c *wkhttp.Context) {
 	}
 	if userInfo.Web3PublicKey != "" {
 		c.ResponseError(errors.New("该用户已上传过公钥信息"))
+		return
+	}
+	if userInfo.Password == "" || util.MD5(util.MD5(req.Password)) != userInfo.Password {
+		c.ResponseError(errors.New("当前密码不正确"))
+		return
+	}
+	keyBytes, err := hex.DecodeString(req.Web3PublicKey)
+	if err != nil {
+		c.ResponseError(errors.New("公钥格式错误"))
+		return
+	}
+	if _, err := crypto.DecompressPubkey(keyBytes); err != nil {
+		c.ResponseError(errors.New("公钥格式错误"))
 		return
 	}
 

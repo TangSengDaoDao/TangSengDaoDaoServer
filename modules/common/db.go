@@ -108,6 +108,7 @@ type appVersionModel struct {
 	UpdateDesc  string // 更新说明
 	DownloadURL string // 下载地址
 	Signature   string // 安装包签名
+	CreatorUID  string // 创建该版本记录的用户 UID
 	dbs.BaseModel
 }
 
